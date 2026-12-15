@@ -259,6 +259,10 @@ GLOSARIO = {
     "anthropic announces a millennium prize solution by...": "¿Cuándo anunciará Anthropic la solución de un problema del Milenio?",
     "israel x iran ceasefire continues through...": "¿Hasta cuándo se mantendrá el alto el fuego entre Israel e Irán?",
     "us-iran effective ceasefire continues through...": "¿Hasta cuándo se mantendrá el alto el fuego entre EE. UU. e Irán?",
+    "cuban regime falls by...": "¿Cuándo caerá el régimen cubano?",
+    "will the u.s. invade cuba in 2026": "¿Invadirá EE. UU. Cuba en 2026?",
+    "u.s. anti-cartel operation on foreign soil by...": "¿Cuándo hará EE. UU. una operación contra cárteles en suelo extranjero?",
+    "next french presidential election: who will advance to the 2nd round": "Próximas elecciones presidenciales de Francia: ¿quién pasa a la segunda vuelta?",
 }
 REGLAS = [
     (r"^(" + BANCOS_RX + r") (?:[Dd]ecision in|Interest Rates:?) (.+?)\??$", _T(lambda m: f"Decisión de tipos de {BANCOS[m.group(1).lower()]} en {fecha(m.group(2))}" if fecha(m.group(2)) else None)),

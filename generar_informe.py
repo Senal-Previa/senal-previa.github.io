@@ -93,10 +93,11 @@ def fetch_polymarket():
 def nota_resolucion(titulo, reglas):
     """Aviso corto cuando la regla de resolución no es la que un lector supondría."""
     t, r = (titulo or "").lower(), (reglas or "").lower()
+    if "de facto" in t:
+        return "Se resuelve según quién ejerce el poder de hecho, no según el reconocimiento oficial."
+    if not re.search(r"leader|president|head of state|prime minister|ruler", t): return ""
     if "un.org" in r or "united nations" in r or "officially recognized" in r or "internationally recognized" in r:
         return "Ojo: se resuelve según quién reconoce oficialmente la ONU, no según quién gobierna de hecho."
-    if "de facto" in t or "de facto" in r:
-        return "Se resuelve según quién ejerce el poder de hecho, no según el reconocimiento oficial."
     return ""
 
 # ---------------------------------------------------------------- Kalshi
@@ -253,7 +254,7 @@ RUIDO = r"\bO/U\b|spread|exact score|more markets|\bmap \d|\bgame \d|\(BO\d\)|co
 # Mercados escalonados: umbrales de precio/cifra o fechas acumuladas ("antes de…"). Su opción "favorita"
 # es siempre el umbral más fácil (p. ej. "Fed > 1 % en 2029: 97 %"), que no dice nada.
 ESCALON_OPC = r"^\s*(above|below|over|under|more than|less than|at least|≥|≤|>|<|↑|↓)|\d.*(or (more|less|higher|lower|above|below))|^\$?[\d.,]+[kmb%]?\s*[-–]\s*\$?[\d.,]+"
-ESCALON_EVT = r"by\.\.\.\?|by ___|above ___|below ___|what price will|\bhit\b.*\?|how (many|much)|\bend of \d{4}\b.*(rate|price)|rate at end"
+ESCALON_EVT = r"by\.\.\.\?|through\.\.\.|\buntil\b|by ___|above ___|below ___|what price will|\bhit\b.*\?|how (many|much)|\bend of \d{4}\b.*(rate|price)|rate at end"
 PARTIDO = r"\bvs\.?\b|\bv\.?\s|@"
 CRIPTO_CORTO = r"(bitcoin|ethereum|solana|xrp|btc|eth).*(above|below|hit|price|up or down)"
 
@@ -309,6 +310,16 @@ def seleccionar(ms):
                and (pdate(m["cierre"]) or NOW) < lejos]
         if t == "politica":  # evitar repetir lo que ya sale en economía / cripto / latam
             sel = [m for m in sel if not set(temas(m)) & {"economia", "cripto", "latam"}]
+        if t != "futbol":
+            sel = [m for m in sel if not re.search(PARTIDO, m["evento"], re.I)]
+        if t == "cripto":
+            sel = [m for m in sel if (pdate(m["cierre"]) or lejos) > NOW + dt.timedelta(days=2)]
+            cuenta, filtrado = {}, []
+            for m in sel:
+                a = (re.search(r"bitcoin|ethereum|solana|xrp|doge|btc|eth", m["evento"], re.I) or re.search(r".+", m["evento"])).group(0).lower()
+                if cuenta.get(a, 0) >= 2: continue
+                cuenta[a] = cuenta.get(a, 0) + 1; filtrado.append(m)
+            sel = filtrado
         tema[t] = tomar(sel, {"cripto": 4, "latam": 4}.get(t, 6))
     # Cierran en 72 h
     pronto = [m for m in eventos if (d := pdate(m["cierre"])) and NOW < d < NOW + dt.timedelta(days=3)
