@@ -1,0 +1,12 @@
+# Dudas legales y técnicas (revisar antes de publicar)
+
+1. **España (dueño residente en España):** la DGOJ bloqueó Polymarket y Kalshi el 26/05/2026 y ha sancionado la *promoción* de operadores sin licencia (Ley 13/2011, publicidad de juego). El MVP no tiene enlaces, referidos ni llamadas a operar, y excluye a residentes en España, pero **no está confirmado** que un análisis informativo hecho desde España quede fuera de "promoción". Conviene una consulta breve a un abogado de juego/regulación antes de cobrar.
+2. **Nombrar las plataformas:** se citan Polymarket y Kalshi como fuente de datos (sin hipervínculos a su web de operar). Las marcas pertenecen a sus titulares; no se usan logotipos.
+3. **Términos de uso de las API:** se usan endpoints públicos de solo lectura; revisar los términos de Polymarket y Kalshi sobre redistribución comercial de datos antes de cobrar.
+4. **Exclusión de España:** hoy es una casilla de confirmación + aviso. Se podría añadir bloqueo por geolocalización (GitHub Pages no lo permite; haría falta Cloudflare).
+5. **Países de destino:** varios países (de LatAm y otros) restringen estos mercados; el aviso pide al lector informarse de su normativa.
+6. **RGPD:** rellenar responsable y correo; Formspree es un encargado con servidores en EE. UU. (cláusulas estándar). Doble confirmación del correo recomendable.
+7. **Fiscalidad:** cobros recurrentes → alta de autónomo y facturación.
+8. **Calidad de datos:** el "cambio 24 h" de Kalshi se calcula con previous_price; en mercados con poco volumen puede ser engañoso (el informe lo marca como "poco volumen"). Los mercados latinoamericanos tienen hoy muy poco volumen: el contenido real será sobre todo Fed, cripto, fútbol y geopolítica.
+9. **Traducción sin IA:** por reglas; lo que no encaja se muestra en el idioma original entre comillas (nunca mezclado). Hay que ir ampliando reglas con el archivo `_sin_traducir.txt`.
+10. **Stripe:** su lista de negocios restringidos incluye juego y apuestas. Un boletín informativo debería encajar, pero Stripe podría revisar o bloquear la cuenta si la web parece promocionar apuestas. La descripción del producto en Stripe debe decir "boletín informativo / newsletter". Además, Stripe no puede filtrar por país de residencia: la exclusión de España depende de la casilla de la landing y de la revisión manual (si un pago viene con tarjeta o correo claramente español, reembolsar).

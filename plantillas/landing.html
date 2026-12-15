@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Probaradar · Los mercados de predicción, explicados en español</title>
+<meta name="description" content="Informe diario en español sobre qué descuentan los mercados de predicción: Fed y economía, cripto, fútbol y política mundial. Solo información, sin apuestas.">
+<link rel="stylesheet" href="estilo.css">
+<!-- Analítica (GoatCounter) desactivada hasta tener el código de la cuenta. -->
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo">Proba<span>radar</span></div><a class="small" href="#faq">Preguntas</a></header>
+
+<section class="hero">
+  <span class="pill">Informe diario · actualizado {{FECHA}}</span>
+  <h1>Los mercados de predicción, <em>explicados en español</em></h1>
+  <p class="sub">Cada mañana traducimos y resumimos lo que descuentan los mercados de predicción más seguidos del mundo: la Fed y la economía, cripto, fútbol y política mundial. Probabilidades, movimientos de 24 h y qué se decide esta semana. En 3 minutos.</p>
+  <!-- Lista de espera desactivada hasta configurar el formulario: no se recoge ningún dato. -->
+  <form class="wl" aria-disabled="true" onsubmit="return false">
+    <input type="email" name="email" placeholder="tu@correo.com" aria-label="Correo electrónico" disabled>
+    <button class="btn pri" type="button" disabled aria-disabled="true">Próximamente</button>
+    <label class="small" style="flex-basis:100%;text-align:left"><input type="checkbox" name="acepto" disabled> Confirmo que no resido en España, soy mayor de edad y acepto la <a href="#privacidad">política de privacidad</a>.</label>
+    <span class="small" style="flex-basis:100%;text-align:left">La lista de espera se abrirá muy pronto. Mientras tanto no se recoge ningún dato personal.</span>
+  </form>
+</section>
+
+<section>
+  <h2>Muestra del informe de hoy</h2>
+  <p class="small">Datos reales leídos de las API públicas de Polymarket y Kalshi el {{FECHA}}. Probabilidad implícita = precio de la opción «Sí».</p>
+  <div class="cards">
+{{MUESTRA}}
+  </div>
+  <p><a class="btn sec" href="informes/index.html">Ver el informe completo de hoy →</a></p>
+</section>
+
+<section>
+  <h2>Qué recibes</h2>
+  <div class="feat">
+    <div><b>🔥 Movimientos de 24 h</b><p class="small">Los mercados con volumen real que más han cambiado de probabilidad.</p></div>
+    <div><b>🏦 Fed y economía</b><p class="small">Tipos de interés, inflación y bancos centrales: lo que mueve el dólar y tu bolsillo, en lenguaje claro.</p></div>
+    <div><b>₿ Cripto y ⚽ fútbol</b><p class="small">Bitcoin, Ethereum y las grandes competiciones de fútbol, con sus probabilidades del día.</p></div>
+    <div><b>🌍 Política mundial</b><p class="small">Elecciones y geopolítica. Cuando hay mercados de América Latina con volumen real, también salen.</p></div>
+    <div><b>⏳ Se decide esta semana</b><p class="small">Mercados que cierran en 72 h, para que sepas qué mirar.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="price">
+    <p class="pill">Plan Pro (en pruebas)</p>
+    <div class="big">1 $ <span class="small">/ 7 días</span></div>
+    <p>Informe ampliado con la explicación de cada mercado, alertas de movimientos fuertes y resumen semanal.</p>
+    <!-- Pago desactivado hasta crear el Payment Link de Stripe. -->
+    <button class="btn pri" type="button" id="pago" disabled aria-disabled="true">Próximamente</button>
+    <p class="small">Pago único de 1 $, sin renovación automática (aún no disponible: la prueba se abrirá pronto). Tras pagar recibes por correo, en menos de 24 h, el acceso al canal privado de Telegram y el informe ampliado durante 7 días. No vendemos señales ni prometemos resultados.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿Qué es un mercado de predicción?</summary><p>Un mercado donde se negocian contratos que pagan 1 $ si un evento ocurre. Su precio (por ejemplo 0,62 $) se interpreta como la probabilidad que asigna el mercado (62 %). Nosotros solo leemos y explicamos esos datos públicos.</p></details>
+  <details><summary>¿Me decís en qué apostar?</summary><p>No. Probaradar es contenido informativo. No damos recomendaciones de inversión ni de apuestas, no gestionamos dinero y no tenemos enlaces de afiliado con ninguna plataforma.</p></details>
+  <details><summary>¿De dónde salen los datos?</summary><p>De las API públicas de Polymarket (Gamma) y Kalshi, leídas cada mañana. Las cifras pueden tener retraso o errores; consulta siempre la fuente original.</p></details>
+  <details><summary>¿Lo escribe una IA?</summary><p>No. Los datos se procesan automáticamente y los textos salen de plantillas en español que solo usan los datos del mercado, sin añadir noticias. Si un título no se puede traducir con seguridad, lo mostramos en su idioma original entre comillas. Si algo no cuadra, escríbenos.</p></details>
+  <details><summary>¿Qué incluye la prueba de 1 $?</summary><p>Un pago único de 1 $ con Stripe (sin suscripción). Durante 7 días recibes el acceso a un canal privado de Telegram con el informe ampliado y avisos de movimientos fuertes. El acceso se envía a mano por correo en menos de 24 h. Si no lo recibes, te devolvemos el dinero.</p></details>
+  <details><summary>¿Está disponible en mi país?</summary><p>Está pensado para hispanohablantes fuera de España (América Latina, EE. UU. y otros países). <b>No está dirigido ni disponible para residentes en España.</b> Infórmate de la normativa de tu país sobre mercados de predicción antes de usarlos.</p></details>
+</section>
+
+<section class="legal" id="legal">
+  <b>Aviso legal.</b> Contenido informativo, no es asesoramiento financiero ni invitación a apostar; no disponible para residentes en España. Probaradar no es un operador de juego ni de inversión, no acepta depósitos, no ejecuta operaciones y no recibe comisiones de ninguna plataforma. Las probabilidades mostradas son las implícitas en precios de mercados de terceros y no garantizan ningún resultado. Solo para mayores de 18 años.
+</section>
+
+<section id="privacidad">
+  <h2>Privacidad (RGPD)</h2>
+  <p class="small"><b>Responsable:</b> TODO Didac (nombre o marca y correo de contacto). <b>Datos:</b> solo tu correo, para enviarte el informe. <b>Base legal:</b> tu consentimiento, que puedes retirar en cualquier momento con el enlace de baja o escribiéndonos. <b>Encargados:</b> el proveedor del formulario (TODO: Formspree), el de pagos (Stripe, solo si compras la prueba) y el de correo (TODO). <b>Conservación:</b> hasta que te des de baja. <b>Derechos:</b> acceso, rectificación, supresión, oposición y portabilidad escribiendo a TODO-correo; puedes reclamar ante la autoridad de protección de datos. Analítica sin cookies (GoatCounter), sin rastreo publicitario.</p>
+</section>
+
+<footer>© Probaradar · Contenido informativo, no es asesoramiento financiero ni invitación a apostar; no disponible para residentes en España. Polymarket y Kalshi son marcas de sus respectivos titulares; Probaradar no está afiliado a ellas.</footer>
+</div>
+</body>
+</html>

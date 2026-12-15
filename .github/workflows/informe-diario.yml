@@ -1,0 +1,45 @@
+name: Informe diario
+on:
+  schedule:
+    - cron: "30 6 * * *"   # 07:30 en Madrid en invierno (06:30 UTC); en verano serán las 08:30
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python generar_informe.py
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}   # opcional: activa la capa IA
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}         # opcional (alternativa)
+      - name: Guardar informe en el repositorio
+        run: |
+          git config user.name "probaradar-bot"
+          git config user.email "probaradar-bot@users.noreply.github.com"
+          git add informes site
+          git commit -m "Informe $(date +%F) [skip ci]" || echo "Sin cambios"
+          git pull --rebase origin main || true
+          git push || echo "No se pudo hacer push (se publica igualmente)"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  publicar:
+    needs: generar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
