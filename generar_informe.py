@@ -381,7 +381,7 @@ def construir_md(sel, ia, stats):
     sec("🌍 Política mundial", sel["temas"]["politica"])
     sec("🌎 América Latina", sel["temas"]["latam"], opcional=True)  # solo con volumen real
     sec("📊 Otros mercados con más volumen (24 h)", sel["top_volumen"])
-    sec("🆕 Mercados nuevos (últimas 72 h)", sel["nuevos"])
+    sec("🆕 Mercados nuevos (últimas 72 h)", sel["nuevos"], opcional=True)
     sec("⏳ Cierran en las próximas 72 h", sel["cierran_pronto"])
     L += ["---", f"Mercados analizados: {stats['pm']} de Polymarket y {stats['ks']} de Kalshi. "
           f"Textos: {'IA (' + stats['ia'] + ')' if stats['ia'] else 'plantillas automáticas en español; los títulos que no se pueden traducir con seguridad se muestran en su idioma original entre comillas'}.",
