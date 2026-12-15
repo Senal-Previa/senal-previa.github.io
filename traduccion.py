@@ -273,6 +273,7 @@ REGLAS = [
     (r"^What will (.+?)(?:'s|’s) IPO valuation be\?$", _T(lambda m: f"¿Qué valoración tendrá {_sujeto(m.group(1))} al salir a bolsa?" if _sujeto(m.group(1)) else None)),
     (r"^Will (.+?)(?:'s|’s) valuation hit _+ by (.+?)\?$", _T(lambda m: f"¿Qué valoración alcanzará {_sujeto(m.group(1))} {_cuando('by', m.group(2))}?" if _sujeto(m.group(1)) and _cuando('by', m.group(2)) else None)),
     (r"^(" + COMP_RX + r"): (\d{4}(?:-\d{2,4})?) Champion$", _T(lambda m: f"{COMPETICIONES[m.group(1).lower()]}: campeón {m.group(2)}")),
+    (r"^(?:(\d{4}(?:-\d{2,4})?) )?(" + COMP_RX + r") (?:Winner|Champion)( \d{4}(?:-\d{2,4})?)?\??$", _T(lambda m: f"{COMPETICIONES[m.group(2).lower()]}: campeón{' ' + m.group(1) if m.group(1) else (m.group(3) or '')}")),
     (r"^(" + COMP_RX + r"): League Phase Winner$", _T(lambda m: f"{COMPETICIONES[m.group(1).lower()]}: primero de la fase de liga")),
     (r"^(" + COMP_RX + r") Top Scorer( \d{4}(?:-\d{2,4})?)?$", _T(lambda m: f"{COMPETICIONES[m.group(1).lower()]}: máximo goleador{m.group(2) or ''}")),
     # --- Fed / economía

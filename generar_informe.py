@@ -6,6 +6,7 @@ Sin cuentas, sin enlaces de referido, sin llamadas a apostar. Contenido informat
 Uso:  python3 generar_informe.py            (genera informe de hoy)
 """
 import json, os, re, sys, html, datetime as dt, time
+from zoneinfo import ZoneInfo
 from pathlib import Path
 import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -20,7 +21,7 @@ UA = {"User-Agent": "senalprevia-informe/0.1 (lectura de datos publicos)"}
 GAMMA = "https://gamma-api.polymarket.com"
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
 NOW = dt.datetime.now(dt.timezone.utc)
-HOY = NOW.astimezone(dt.timezone(dt.timedelta(hours=1))).date()  # fecha Madrid (UTC+1 en invierno)
+HOY = NOW.astimezone(ZoneInfo("Europe/Madrid")).date()  # fecha de Madrid (horario de verano incluido)
 MIN_VOL24 = 20000      # USD de volumen 24h mínimo para considerar movimientos
 MIN_VOL_LATAM = 5000   # la sección América Latina solo aparece si hay mercados con este volumen 24h
 DISCLAIMER = ("Contenido informativo y educativo. No es asesoramiento financiero ni una invitación a "
@@ -84,8 +85,19 @@ def fetch_polymarket():
                 "cierre": m.get("endDate") or e.get("endDate"), "creado": e.get("createdAt"),
                 "tags": tags, "slug": e.get("slug", ""),
                 "descripcion": (m.get("description") or e.get("description") or "")[:600],
+                "nota": nota_resolucion(e.get("title", ""), (m.get("description") or "") + " " + (e.get("description") or "")
+                                        + " " + str(m.get("resolutionSource") or e.get("resolutionSource") or "")),
             })
     return out
+
+def nota_resolucion(titulo, reglas):
+    """Aviso corto cuando la regla de resolución no es la que un lector supondría."""
+    t, r = (titulo or "").lower(), (reglas or "").lower()
+    if "un.org" in r or "united nations" in r or "officially recognized" in r or "internationally recognized" in r:
+        return "Ojo: se resuelve según quién reconoce oficialmente la ONU, no según quién gobierna de hecho."
+    if "de facto" in t or "de facto" in r:
+        return "Se resuelve según quién ejerce el poder de hecho, no según el reconocimiento oficial."
+    return ""
 
 # ---------------------------------------------------------------- Kalshi
 def fetch_kalshi():
@@ -114,6 +126,7 @@ def fetch_kalshi():
                     "cierre": m.get("close_time"), "creado": m.get("open_time"),
                     "tags": [e.get("category", "")], "slug": e.get("event_ticker", ""),
                     "descripcion": (m.get("rules_primary") or "")[:600],
+                    "nota": nota_resolucion(e.get("title", ""), (m.get("rules_primary") or "") + " " + (m.get("rules_secondary") or "")),
                 })
         cursor = b.get("cursor"); pages += 1
         if not cursor: break
@@ -237,46 +250,76 @@ def titulo(m):
     return titulo_ok(m)[0]
 
 RUIDO = r"\bO/U\b|spread|exact score|more markets|\bmap \d|\bgame \d|\(BO\d\)|counter-strike|dota|valorant|league of legends|tweets|temperature|handicap|total (points|goals)|both teams|set \d|moneyline|\b[1-4]Q\b|\b1H\b|first half"
+# Mercados escalonados: umbrales de precio/cifra o fechas acumuladas ("antes de…"). Su opción "favorita"
+# es siempre el umbral más fácil (p. ej. "Fed > 1 % en 2029: 97 %"), que no dice nada.
+ESCALON_OPC = r"^\s*(above|below|over|under|more than|less than|at least|≥|≤|>|<|↑|↓)|\d.*(or (more|less|higher|lower|above|below))|^\$?[\d.,]+[kmb%]?\s*[-–]\s*\$?[\d.,]+"
+ESCALON_EVT = r"by\.\.\.\?|by ___|above ___|below ___|what price will|\bhit\b.*\?|how (many|much)|\bend of \d{4}\b.*(rate|price)|rate at end"
+PARTIDO = r"\bvs\.?\b|\bv\.?\s|@"
+CRIPTO_CORTO = r"(bitcoin|ethereum|solana|xrp|btc|eth).*(above|below|hit|price|up or down)"
+
+def es_escalon(evento, opciones):
+    if re.search(ESCALON_EVT, evento, re.I): return True
+    return len(opciones) >= 3 and sum(bool(re.search(ESCALON_OPC, o, re.I)) for o in opciones) >= 0.6 * len(opciones)
+
+def representante(ms):
+    """Una línea por evento: la opción favorita, o en escalonados el umbral más disputado (más cerca del 50 %)."""
+    if len(ms) > 1 and es_escalon(ms[0]["evento"], [m["opcion"] for m in ms]):
+        cand = [m for m in ms if 0.03 <= m["prob"] <= 0.97] or ms
+        r = dict(min(cand, key=lambda m: abs(m["prob"] - 0.5))); r["escalon"] = True; return r
+    return max(ms, key=lambda m: m["prob"])
 
 def seleccionar(ms):
     vivos = [m for m in ms if not re.search(RUIDO, m["evento"] + " " + m["opcion"], re.I) and 0.0 <= m["prob"] <= 1.0 and (pdate(m["cierre"]) or NOW + dt.timedelta(days=1)) > NOW]
-    # Top eventos por volumen 24h (una línea por evento: opción favorita)
-    por_evento = {}
+    grupos = {}
     for m in vivos:
-        k = (m["fuente"], m["evento"])
-        if k not in por_evento or m["prob"] > por_evento[k]["prob"]:
-            por_evento[k] = m
-    eventos = sorted(por_evento.values(), key=lambda m: -m["evento_vol24h"])
+        grupos.setdefault((m["fuente"], m["evento"]), []).append(m)
+    eventos = sorted((representante(g) for g in grupos.values()), key=lambda m: -m["evento_vol24h"])
     eventos = [m for m in eventos if 0.02 <= m["prob"] <= 0.995]
-    top_vol = eventos[:10]
-    # Movimientos 24h relevantes
+    usados = set()
+    def tomar(lst, n):
+        out = []
+        for m in lst:
+            k = (m["fuente"], m["evento"])
+            if k in usados: continue
+            usados.add(k); out.append(m)
+            if len(out) >= n: break
+        return out
+    # Movimientos 24 h: sin partidos (se mueven porque se están jugando), sin escaleras de precio cripto
+    # a pocos días (se mueven con el precio cada día) y como mucho 2 por tema.
     mov = [m for m in vivos if m["cambio24h"] is not None and m["vol24h"] >= MIN_VOL24
-           and 0.03 <= m["prob"] <= 0.97 and abs(m["cambio24h"]) >= 0.05
-           and (pdate(m["cierre"]) or NOW + dt.timedelta(days=9)) > NOW + dt.timedelta(hours=12)
-           and not re.search(r"temperature|weather|tweets?|mentions?|say ", m["evento"], re.I)]
+           and 0.04 <= m["prob"] <= 0.96 and abs(m["cambio24h"]) >= 0.05
+           and NOW + dt.timedelta(hours=12) < (pdate(m["cierre"]) or NOW + dt.timedelta(days=9)) < NOW + dt.timedelta(days=730)
+           and not re.search(r"temperature|weather|tweets?|mentions?|say ", m["evento"], re.I)
+           and not re.search(PARTIDO, m["evento"], re.I)
+           and not (re.search(CRIPTO_CORTO, m["evento"], re.I) and (pdate(m["cierre"]) or NOW) < NOW + dt.timedelta(days=10))]
     mov = sorted(mov, key=lambda m: -abs(m["cambio24h"]))
-    vistos, movs = set(), []
+    lejos = NOW + dt.timedelta(days=730)
+    por_tema, movs_ok = {}, []
     for m in mov:
-        if m["evento"] in vistos: continue
-        vistos.add(m["evento"]); movs.append(m)
-    movs = movs[:8]
-    # Nuevos (últimas 72 h) con algo de volumen
-    nuevos = [m for m in eventos if (pdate(m["creado"]) or NOW - dt.timedelta(days=99)) > NOW - dt.timedelta(days=3)
-              and m["evento_vol24h"] >= 5000]
-    nuevos = sorted(nuevos, key=lambda m: -m["evento_vol24h"])[:6]
-    # Cierran en 72 h
-    pronto = [m for m in eventos if (d := pdate(m["cierre"])) and NOW < d < NOW + dt.timedelta(days=3)
-              and m["evento_vol24h"] >= 20000 and 0.05 <= m["prob"] <= 0.95]
-    pronto = sorted(pronto, key=lambda m: -m["evento_vol24h"])[:6]
-    # Por tema
+        t = temas(m)[0]
+        if por_tema.get(t, 0) >= 2: continue
+        por_tema[t] = por_tema.get(t, 0) + 1; movs_ok.append(m)
+    movs = tomar(movs_ok, 8)
+    # Por tema (sin horizontes de más de 2 años: no aportan nada hoy)
     tema = {}
     MIN_TEMA = {"latam": MIN_VOL_LATAM, "economia": 1000, "cripto": 1000, "futbol": 1000, "politica": 5000}
     for t in ["economia", "cripto", "futbol", "politica", "latam"]:
         claves = ("politica_eeuu", "mundo") if t == "politica" else (t,)
-        sel = [m for m in eventos if any(k in temas(m) for k in claves) and m["evento_vol24h"] >= MIN_TEMA[t]]
-        if t == "politica":  # evitar repetir lo que ya sale en economía / cripto
+        sel = [m for m in eventos if any(k in temas(m) for k in claves) and m["evento_vol24h"] >= MIN_TEMA[t]
+               and (pdate(m["cierre"]) or NOW) < lejos]
+        if t == "politica":  # evitar repetir lo que ya sale en economía / cripto / latam
             sel = [m for m in sel if not set(temas(m)) & {"economia", "cripto", "latam"}]
-        tema[t] = sorted(sel, key=lambda m: -m["evento_vol24h"])[:{"cripto": 4, "latam": 4}.get(t, 6)]
+        tema[t] = tomar(sel, {"cripto": 4, "latam": 4}.get(t, 6))
+    # Cierran en 72 h
+    pronto = [m for m in eventos if (d := pdate(m["cierre"])) and NOW < d < NOW + dt.timedelta(days=3)
+              and m["evento_vol24h"] >= 20000 and 0.05 <= m["prob"] <= 0.95]
+    pronto = tomar(sorted(pronto, key=lambda m: -m["evento_vol24h"]), 6)
+    # Nuevos (últimas 72 h) con algo de volumen
+    nuevos = [m for m in eventos if (pdate(m["creado"]) or NOW - dt.timedelta(days=99)) > NOW - dt.timedelta(days=3)
+              and m["evento_vol24h"] >= 5000]
+    nuevos = tomar(sorted(nuevos, key=lambda m: -m["evento_vol24h"]), 6)
+    # Lo que más dinero mueve y no ha salido ya en otra sección
+    top_vol = tomar([m for m in eventos if (pdate(m["cierre"]) or NOW) < lejos], 10)
     return {"top_volumen": top_vol, "movimientos": movs, "nuevos": nuevos, "cierran_pronto": pronto, "temas": tema}
 
 def explicar(m, ia):
@@ -289,7 +332,9 @@ def explicar(m, ia):
         txt += f" ({pp(m['cambio24h'])} en 24 h)"
     v = m['evento_vol24h'] if m['multi'] else m['vol24h']
     txt += f". Volumen 24 h: {usd(v)}. Cierre: {cierre_txt(m['cierre'])}."
+    if m.get("escalon"): txt += " Es un mercado escalonado: mostramos el umbral más disputado."
     if v < 1000: txt += " Ojo: poco volumen, la probabilidad es menos fiable."
+    if m.get("nota"): txt += " " + m["nota"]
     return t, txt
 
 # ---------------------------------------------------------------- Salidas
@@ -304,7 +349,7 @@ def construir_md(sel, ia, stats):
          "", f"> {DISCLAIMER}", "",
          "**Cómo leerlo:** un precio de 0,62 $ por la opción «Sí» equivale a una probabilidad implícita del 62 %. "
          "No es una predicción nuestra: es lo que descuentan quienes participan en esos mercados.", ""]
-    def sec(tit, lst, vacio="Hoy no hay datos suficientes para esta sección.", opcional=False):
+    def sec(tit, lst, vacio="Hoy no hay más mercados destacados en este tema (los principales pueden salir arriba, en «Lo que más se mueve»).", opcional=False):
         if opcional and not lst: return
         L.append(f"## {tit}"); L.extend([md_item(m, ia) for m in lst] or [vacio]); L.append("")
     sec("🔥 Lo que más se mueve en 24 h", sel["movimientos"], "Sin movimientos de más de 5 puntos con volumen relevante.")
@@ -313,7 +358,7 @@ def construir_md(sel, ia, stats):
     sec("⚽ Fútbol", sel["temas"]["futbol"])
     sec("🌍 Política mundial", sel["temas"]["politica"])
     sec("🌎 América Latina", sel["temas"]["latam"], opcional=True)  # solo con volumen real
-    sec("📊 Top 10 por volumen (24 h)", sel["top_volumen"])
+    sec("📊 Otros mercados con más volumen (24 h)", sel["top_volumen"])
     sec("🆕 Mercados nuevos (últimas 72 h)", sel["nuevos"])
     sec("⏳ Cierran en las próximas 72 h", sel["cierran_pronto"])
     L += ["---", f"Mercados analizados: {stats['pm']} de Polymarket y {stats['ks']} de Kalshi. "
@@ -342,11 +387,19 @@ def md_a_html(md):
     if en_lista: out.append("</ul>")
     return "\n".join(out)
 
-def pagina_informe(cuerpo):
+def archivo_html():
+    """Enlaces a los últimos informes publicados (para la página de 'hoy')."""
+    fechas = sorted((f.stem for f in (SITE / "informes").glob("20??-??-??.html")), reverse=True)[:30]
+    if len(fechas) < 2: return ""
+    items = "".join(f'<li><a href="{f}.html">{f[8:10]}/{f[5:7]}/{f[:4]}</a></li>' for f in fechas)
+    return f"<h2>Informes anteriores</h2><ul class='archivo'>{items}</ul>"
+
+def pagina_informe(cuerpo, archivo=""):
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Informe {HOY.strftime('%d/%m/%Y')} · Señal Previa</title><meta name="robots" content="noindex">
+<title>Mercados de predicción {HOY.strftime('%d/%m/%Y')}: probabilidades explicadas en español · Señal Previa</title>
+<meta name="description" content="Informe del {HOY.strftime('%d/%m/%Y')}: qué probabilidades dan hoy los mercados de predicción a la Fed, cripto, fútbol y política, explicadas en español.">
 <link rel="stylesheet" href="../estilo.css"></head><body><main class="informe">{cuerpo}
-<p><a href="../index.html">← Volver a Señal Previa</a></p></main></body></html>"""
+{archivo}<p><a href="../index.html">← Volver a Señal Previa</a></p></main></body></html>"""
 
 def telegram(sel, ia):
     L = [f"📡 SEÑAL PREVIA · {HOY.strftime('%d/%m')}", "Los mercados de predicción, explicados en español: lo que descuentan hoy.", ""]
@@ -403,7 +456,7 @@ def main():
     cuerpo = md_a_html(md)
     (REPORTS / f"{HOY}.html").write_text(pagina_informe(cuerpo))
     (SITE / "informes" / f"{HOY}.html").write_text(pagina_informe(cuerpo))
-    (SITE / "informes" / "index.html").write_text(pagina_informe(cuerpo))
+    (SITE / "informes" / "index.html").write_text(pagina_informe(cuerpo, archivo_html()))
     fallbacks = sorted({m["evento"] for m in unicos.values() if not titulo_ok(m)[1]})
     (REPORTS / f"{HOY}_sin_traducir.txt").write_text("\n".join(fallbacks))
     print(f"Títulos sin traducción por reglas (fallback limpio): {len(fallbacks)} de {len(unicos)}")
