@@ -324,13 +324,24 @@ def seleccionar(ms):
     # Cierran en 72 h
     pronto = [m for m in eventos if (d := pdate(m["cierre"])) and NOW < d < NOW + dt.timedelta(days=3)
               and m["evento_vol24h"] >= 20000 and 0.05 <= m["prob"] <= 0.95]
-    pronto = tomar(sorted(pronto, key=lambda m: -m["evento_vol24h"]), 6)
+    def limita(lst, rx, n):  # como mucho n elementos que cumplan rx
+        out, c = [], 0
+        for m in lst:
+            if re.search(rx, m["evento"], re.I):
+                if c >= n: continue
+                c += 1
+            out.append(m)
+        return out
+    pronto = sorted(pronto, key=lambda m: -m["evento_vol24h"])
+    pronto = tomar(limita(limita(pronto, CRIPTO_CORTO, 1), PARTIDO, 2), 6)
     # Nuevos (últimas 72 h) con algo de volumen
+    # (sin partidos ni escaleras cripto diarias: se crean solas cada día y no son noticia)
     nuevos = [m for m in eventos if (pdate(m["creado"]) or NOW - dt.timedelta(days=99)) > NOW - dt.timedelta(days=3)
-              and m["evento_vol24h"] >= 5000]
+              and m["evento_vol24h"] >= 5000 and not re.search(PARTIDO, m["evento"], re.I)
+              and not re.search(CRIPTO_CORTO, m["evento"], re.I)]
     nuevos = tomar(sorted(nuevos, key=lambda m: -m["evento_vol24h"]), 6)
     # Lo que más dinero mueve y no ha salido ya en otra sección
-    top_vol = tomar([m for m in eventos if (pdate(m["cierre"]) or NOW) < lejos], 10)
+    top_vol = tomar([m for m in eventos if (pdate(m["cierre"]) or NOW) < lejos and 0.03 <= m["prob"] <= 0.97], 10)
     return {"top_volumen": top_vol, "movimientos": movs, "nuevos": nuevos, "cierran_pronto": pronto, "temas": tema}
 
 def explicar(m, ia):
