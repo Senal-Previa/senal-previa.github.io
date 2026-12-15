@@ -26,8 +26,8 @@ jobs:
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}         # opcional (alternativa)
       - name: Guardar informe en el repositorio
         run: |
-          git config user.name "probaradar-bot"
-          git config user.email "probaradar-bot@users.noreply.github.com"
+          git config user.name "senalprevia-bot"
+          git config user.email "senalprevia-bot@users.noreply.github.com"
           git add informes site
           git commit -m "Informe $(date +%F) [skip ci]" || echo "Sin cambios"
           git pull --rebase origin main || true

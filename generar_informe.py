@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Probaradar - generador del informe diario en español de mercados de predicción.
+"""Señal Previa - generador del informe diario en español de mercados de predicción.
 Solo lectura de datos públicos (Polymarket Gamma API y Kalshi Trade API v2).
 Sin cuentas, sin enlaces de referido, sin llamadas a apostar. Contenido informativo.
 Uso:  python3 generar_informe.py            (genera informe de hoy)
@@ -16,7 +16,7 @@ DATA = BASE / "data"; REPORTS = BASE / "informes"; SITE = BASE / "site"
 for p in (DATA / "snapshots", REPORTS, SITE / "informes"):
     p.mkdir(parents=True, exist_ok=True)
 
-UA = {"User-Agent": "probaradar-informe/0.1 (lectura de datos publicos)"}
+UA = {"User-Agent": "senalprevia-informe/0.1 (lectura de datos publicos)"}
 GAMMA = "https://gamma-api.polymarket.com"
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
 NOW = dt.datetime.now(dt.timezone.utc)
@@ -300,7 +300,7 @@ def md_item(m, ia):
     return f"- **{t}** — **{pct(m['prob'])}** · {m['fuente']}\n  {e}{orig}"
 
 def construir_md(sel, ia, stats):
-    L = [f"# Probaradar · Los mercados de predicción, explicados en español", f"**{HOY.strftime('%d/%m/%Y')}** · datos públicos de Polymarket y Kalshi leídos a las {NOW.strftime('%H:%M')} UTC",
+    L = [f"# Señal Previa · Los mercados de predicción, explicados en español", f"**{HOY.strftime('%d/%m/%Y')}** · datos públicos de Polymarket y Kalshi leídos a las {NOW.strftime('%H:%M')} UTC",
          "", f"> {DISCLAIMER}", "",
          "**Cómo leerlo:** un precio de 0,62 $ por la opción «Sí» equivale a una probabilidad implícita del 62 %. "
          "No es una predicción nuestra: es lo que descuentan quienes participan en esos mercados.", ""]
@@ -344,12 +344,12 @@ def md_a_html(md):
 
 def pagina_informe(cuerpo):
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Informe {HOY.strftime('%d/%m/%Y')} · Probaradar</title><meta name="robots" content="noindex">
+<title>Informe {HOY.strftime('%d/%m/%Y')} · Señal Previa</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="../estilo.css"></head><body><main class="informe">{cuerpo}
-<p><a href="../index.html">← Volver a Probaradar</a></p></main></body></html>"""
+<p><a href="../index.html">← Volver a Señal Previa</a></p></main></body></html>"""
 
 def telegram(sel, ia):
-    L = [f"📡 PROBARADAR · {HOY.strftime('%d/%m')}", "Los mercados de predicción, explicados en español: lo que descuentan hoy.", ""]
+    L = [f"📡 SEÑAL PREVIA · {HOY.strftime('%d/%m')}", "Los mercados de predicción, explicados en español: lo que descuentan hoy.", ""]
     def bloque(tit, lst, n):
         if not lst: return
         L.append(tit)
@@ -365,7 +365,7 @@ def telegram(sel, ia):
     bloque("🌍 Política mundial", sel["temas"]["politica"], 2)
     bloque("🌎 América Latina", sel["temas"]["latam"], 2)
     bloque("⏳ Se decide en 72 h", sel["cierran_pronto"], 2)
-    L += ["Informe completo: https://probaradar.com/informes/ (TODO: cambiar si usas otro dominio)", "",
+    L += ["Informe completo: https://didaco555.github.io/senalprevia/informes/", "",
           "ℹ️ Solo información. No es asesoramiento financiero ni invitación a apostar. No disponible para residentes en España."]
     return "\n".join(L)
 

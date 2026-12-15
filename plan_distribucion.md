@@ -16,7 +16,7 @@ Sin enlaces a Polymarket/Kalshi ni códigos de referido.
 ## Plan de 7 días (objetivo: 400 visitas, 40 correos, 5 pagos de 1 $)
 | Día | Acción | Meta |
 |---|---|---|
-| 1 | Publicar la web. Crear canal público de Telegram "Probaradar", canal privado "Probaradar Pro" y cuenta de X. Primer post + mensaje fijado con qué es y el aviso legal | Web en línea, analítica funcionando |
+| 1 | Publicar la web. Crear canal público de Telegram "Señal Previa", canal privado "Señal Previa Pro" y cuenta de X. Primer post + mensaje fijado con qué es y el aviso legal | Web en línea, analítica funcionando |
 | 2 | X: hilo diario "Lo que descuentan hoy los mercados" con 3 datos (Fed, bitcoin, un partido o elección) + captura. Responder aportando el dato (sin enlace) a cuentas en español de economía, cripto y fútbol de LatAm y EE. UU. | 50 visitas |
 | 3 | Reddit: post de valor (análisis completo, enlace al final) en un subreddit en español de economía, cripto o actualidad que permita autopromoción (candidatos a **verificar**: r/BitcoinMexico, r/merval, r/inversiones, r/Colombia, r/argentina) | 100 visitas acumuladas |
 | 4 | Pedir permiso a 3–5 admins de canales de Telegram en español (cripto, economía, fútbol) fuera de España para compartir el informe una vez | 2 menciones |

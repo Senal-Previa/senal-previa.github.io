@@ -1,4 +1,6 @@
-# Probaradar · MVP — los mercados de predicción, explicados en español
+# Señal Previa · MVP — los mercados de predicción, explicados en español
+
+Señal Previa es un analizador automático (bot) de mercados de predicción: lee datos públicos y publica un informe diario en español.
 
 Producto: cada mañana se leen los **datos públicos** de Polymarket y Kalshi y se genera un informe en español con:
 los mayores movimientos de 24 h, Fed/economía y bancos centrales, cripto, fútbol, política mundial, top 10 por volumen,
@@ -34,7 +36,7 @@ Para mejorar la cobertura: mira `informes/…_sin_traducir.txt` y añade una reg
 
 ## 3. Pago de prueba: Stripe Payment Link de 1 $ (7 días)
 1. Crea tu cuenta en stripe.com (país: España; te pedirá DNI, IBAN y datos fiscales). Puedes empezar en **modo de prueba** sin cobrar.
-2. **Product catalog → + Add product**: nombre "Probaradar Pro · prueba 7 días", precio **1,00 USD**, **One-off** (pago único, no recurrente).
+2. **Product catalog → + Add product**: nombre "Señal Previa Pro · prueba 7 días", precio **1,00 USD**, **One-off** (pago único, no recurrente).
 3. **Payment Links → + New**: elige ese producto. En *After payment* deja la página de confirmación de Stripe con este texto:
    "Gracias. En menos de 24 h recibirás por correo el acceso al canal privado de Telegram (7 días)". Activa *Collect customer email* (viene por defecto)
    y añade un campo personalizado "Usuario de Telegram (opcional)". Si Stripe lo permite, añade también una casilla obligatoria "No resido en España".
@@ -42,7 +44,7 @@ Para mejorar la cobertura: mira `informes/…_sin_traducir.txt` y añade una reg
 5. Prueba el flujo en modo test con la tarjeta 4242 4242 4242 4242 antes de activarlo en real.
 
 **Entrega manual (semana de validación, lo más simple):**
-1. Crea un canal **privado** de Telegram "Probaradar Pro".
+1. Crea un canal **privado** de Telegram "Señal Previa Pro".
 2. Cada mañana, al ver un pago nuevo (Stripe te avisa por correo), crea en el canal un **enlace de invitación con límite de 1 uso y caducidad de 7 días**
    (Administrar canal → Enlaces de invitación → Crear enlace) y envíalo al correo del cliente con una plantilla fija.
 3. Publica en el canal privado el informe ampliado del día (el `.md` completo) y avisos de movimientos fuertes.
@@ -51,10 +53,10 @@ Para mejorar la cobertura: mira `informes/…_sin_traducir.txt` y añade una reg
 Con 5–20 pagos esto se hace a mano en 5 minutos al día. Automatizarlo (webhook de Stripe → bot de Telegram) solo si se valida.
 
 ## 4. Publicar en GitHub Pages (gratis)
-1. Crea un repositorio nuevo en GitHub (por ejemplo `probaradar`) y sube esta carpeta entera.
+1. Crea un repositorio nuevo en GitHub (por ejemplo `senalprevia`) y sube esta carpeta entera.
 2. En el repo: **Settings → Pages → Source: GitHub Actions**.
 3. Pestaña **Actions → Informe diario → Run workflow** para la primera publicación.
-4. La web quedará en `https://TU-USUARIO.github.io/probaradar/`. Para un dominio propio, cómpralo y configúralo en Settings → Pages → Custom domain.
+4. La web quedará en `https://TU-USUARIO.github.io/senalprevia/`. Para un dominio propio, cómpralo y configúralo en Settings → Pages → Custom domain.
 
 ## 5. Automatización diaria
 `.github/workflows/informe-diario.yml` se ejecuta cada día a las 06:30 UTC (07:30 en Madrid en invierno): genera el informe, lo guarda en el repo y publica la web.
@@ -69,7 +71,7 @@ El post de Telegram (`informes/…_telegram.txt`) de momento se copia y pega a m
 | Canal privado de Telegram + canal público | — | Punto 3 y `plan_distribucion.md` |
 | Analítica GoatCounter | `plantillas/landing.html` → `TU-CODIGO` (descomentar) | Gratis, sin cookies |
 | Responsable y correo de contacto (RGPD) | sección `#privacidad` | Obligatorio antes de recoger correos |
-| Dominio | — | Propuesta: probaradar.com / .app (parecían libres el 15/12/2026) |
+| Dominio | — | Pendiente de comprobar: senalprevia.com / senalprevia.es |
 
 **Importante:** edita siempre `plantillas/landing.html`, no `site/index.html` (se regenera cada día).
 
