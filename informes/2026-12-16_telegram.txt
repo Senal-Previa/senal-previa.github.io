@@ -2,16 +2,16 @@
 Los mercados de predicción, explicados en español: lo que descuentan hoy.
 
 🔥 Mayores movimientos 24 h
-• ¿Qué empresa tendrá el mejor modelo de IA a final de 2026? — Google: 12 % (-77,5 p.p.)
+• ¿Qué empresa tendrá el mejor modelo de IA a final de 2026? — Google: 14 % (-75,0 p.p.)
 • «How many Jensen Huang affairs will be reported by December 31?» — 4 · mercado de Actualidad (título original en inglés): 34 % (-60,5 p.p.)
-• ¿Qué precio tocará Ethereum en diciembre? — ↓ 1.300 $: 94 % (+29,0 p.p.)
+• ¿Qué precio tocará Ethereum en diciembre? — ↓ 1.300 $: 95 % (+30,3 p.p.)
 
 🏦 Fed y economía
-• Decisión de tipos de la Fed en enero — subida de 25 p.b.: 78 % (-1,0 p.p.)
+• Decisión de tipos de la Fed en enero — subida de 25 p.b.: 78 %
 
 ₿ Cripto
-• ¿Qué precio tocará Bitcoin en 2026? — ↓ 40.000 $: 65 % (+22,7 p.p.)
-• ¿Qué precio tocará Bitcoin en diciembre? — ↑ 47.500 $: 48 % (-18,5 p.p.)
+• ¿Qué precio tocará Bitcoin en 2026? — ↓ 40.000 $: 66 % (+23,4 p.p.)
+• ¿Qué precio tocará Bitcoin en diciembre? — ↑ 47.500 $: 48 % (-20,0 p.p.)
 
 ⚽ Fútbol
 • Europa League: primero de la fase de liga — Bournemouth: 29 %
@@ -22,7 +22,7 @@ Los mercados de predicción, explicados en español: lo que descuentan hoy.
 • Candidato demócrata a la presidencia de EE. UU. 2028 — Jon Ossoff: 23 %
 
 🌎 América Latina
-• ¿Quién liderará Venezuela a final de 2026? — Nicolás Maduro: 83 % (-1,4 p.p.)
+• ¿Quién liderará Venezuela a final de 2026? — Nicolás Maduro: 83 % (-1,5 p.p.)
 • ¿Invadirá EE. UU. Cuba en 2026?: 4 %
 
 ⏳ Se decide en 72 h
@@ -30,5 +30,6 @@ Los mercados de predicción, explicados en español: lo que descuentan hoy.
 • ¿Qué precio tocará Bitcoin el 16 de diciembre? — ↓ 42.000 $: 46 %
 
 Informe completo: https://didaco555.github.io/senalprevia/informes/
+📲 Compártelo: https://t.me/senalprevia
 
 ℹ️ Solo información. No es asesoramiento financiero ni invitación a apostar. No disponible para residentes en España.
