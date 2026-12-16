@@ -2,15 +2,15 @@
 Los mercados de predicción, explicados en español: lo que descuentan hoy.
 
 🔥 Mayores movimientos 24 h
-• ¿Qué empresa tendrá el mejor modelo de IA a final de 2026? — Google: 12 % (-77,0 p.p.)
+• ¿Qué empresa tendrá el mejor modelo de IA a final de 2026? — Google: 12 % (-77,5 p.p.)
 • «How many Jensen Huang affairs will be reported by December 31?» — 4 · mercado de Actualidad (título original en inglés): 34 % (-60,5 p.p.)
-• ¿Qué precio tocará Ethereum en diciembre? — ↓ 1.300 $: 95 % (+29,0 p.p.)
+• ¿Qué precio tocará Ethereum en diciembre? — ↓ 1.300 $: 94 % (+29,0 p.p.)
 
 🏦 Fed y economía
 • Decisión de tipos de la Fed en enero — subida de 25 p.b.: 78 % (-1,0 p.p.)
 
 ₿ Cripto
-• ¿Qué precio tocará Bitcoin en 2026? — ↓ 40.000 $: 64 % (+21,6 p.p.)
+• ¿Qué precio tocará Bitcoin en 2026? — ↓ 40.000 $: 65 % (+22,7 p.p.)
 • ¿Qué precio tocará Bitcoin en diciembre? — ↑ 47.500 $: 48 % (-18,5 p.p.)
 
 ⚽ Fútbol
@@ -27,7 +27,7 @@ Los mercados de predicción, explicados en español: lo que descuentan hoy.
 
 ⏳ Se decide en 72 h
 • Warriors contra Pacers — Odd/Even Score: 52 %
-• ¿Qué precio tocará Bitcoin el 16 de diciembre? — ↓ 42.000 $: 44 %
+• ¿Qué precio tocará Bitcoin el 16 de diciembre? — ↓ 42.000 $: 46 %
 
 Informe completo: https://didaco555.github.io/senalprevia/informes/
 
