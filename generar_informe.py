@@ -421,7 +421,8 @@ def pagina_informe(cuerpo, archivo=""):
 <title>Mercados de predicción {HOY.strftime('%d/%m/%Y')}: probabilidades explicadas en español · Señal Previa</title>
 <meta name="description" content="Informe del {HOY.strftime('%d/%m/%Y')}: qué probabilidades dan hoy los mercados de predicción a la Fed, cripto, fútbol y política, explicadas en español.">
 <link rel="stylesheet" href="../estilo.css"></head><body><main class="informe">{cuerpo}
-{archivo}<p><a href="../index.html">← Volver a Señal Previa</a></p></main></body></html>"""
+{archivo}<p><a href="https://t.me/senalprevia" rel="noopener">📲 Recíbelo cada mañana en Telegram: t.me/senalprevia</a></p>
+<p><a href="../index.html">← Volver a Señal Previa</a></p></main></body></html>"""
 
 def telegram(sel, ia):
     L = [f"📡 SEÑAL PREVIA · {HOY.strftime('%d/%m')}", "Los mercados de predicción, explicados en español: lo que descuentan hoy.", ""]
@@ -440,7 +441,8 @@ def telegram(sel, ia):
     bloque("🌍 Política mundial", sel["temas"]["politica"], 2)
     bloque("🌎 América Latina", sel["temas"]["latam"], 2)
     bloque("⏳ Se decide en 72 h", sel["cierran_pronto"], 2)
-    L += ["Informe completo: https://didaco555.github.io/senalprevia/informes/", "",
+    L += ["Informe completo: https://didaco555.github.io/senalprevia/informes/",
+          "📲 Compártelo: https://t.me/senalprevia", "",
           "ℹ️ Solo información. No es asesoramiento financiero ni invitación a apostar. No disponible para residentes en España."]
     return "\n".join(L)
 
