@@ -441,7 +441,7 @@ def telegram(sel, ia):
     bloque("🌍 Política mundial", sel["temas"]["politica"], 2)
     bloque("🌎 América Latina", sel["temas"]["latam"], 2)
     bloque("⏳ Se decide en 72 h", sel["cierran_pronto"], 2)
-    L += ["Informe completo: https://didaco555.github.io/senalprevia/informes/",
+    L += ["Informe completo: https://senal-previa.github.io/informes/",
           "📲 Compártelo: https://t.me/senalprevia", "",
           "ℹ️ Solo información. No es asesoramiento financiero ni invitación a apostar. No disponible para residentes en España."]
     return "\n".join(L)
