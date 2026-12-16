@@ -16,13 +16,27 @@
   <h1>Los mercados de predicción, <em>explicados en español</em></h1>
   <p class="sub">Señal Previa es un bot analizador: cada mañana lee datos públicos, los traduce y resume lo que descuentan los mercados de predicción más seguidos del mundo: la Fed y la economía, cripto, fútbol y política mundial. Probabilidades, movimientos de 24 h y qué se decide esta semana. En 3 minutos.</p>
   <p><a class="btn pri" href="https://t.me/senalprevia" rel="noopener">📲 Recíbelo gratis cada mañana en Telegram</a></p>
-  <!-- Lista de espera desactivada hasta configurar el formulario: no se recoge ningún dato. -->
-  <form class="wl" aria-disabled="true" onsubmit="return false">
-    <input type="email" name="email" placeholder="tu@correo.com" aria-label="Correo electrónico" disabled>
-    <button class="btn pri" type="button" disabled aria-disabled="true">Próximamente</button>
-    <label class="small" style="flex-basis:100%;text-align:left"><input type="checkbox" name="acepto" disabled> Confirmo que no resido en España, soy mayor de edad y acepto la <a href="#privacidad">política de privacidad</a>.</label>
-    <span class="small" style="flex-basis:100%;text-align:left">La lista de espera se abrirá muy pronto. Mientras tanto no se recoge ningún dato personal.</span>
+  <form class="wl" id="wl" action="https://formspree.io/f/xbgykqlb" method="POST">
+    <input type="email" name="email" placeholder="tu@correo.com" aria-label="Correo electrónico" required>
+    <input type="hidden" name="_subject" value="Nueva alta en la lista de Señal Previa">
+    <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+    <button class="btn pri" type="submit">Únete a la lista</button>
+    <label class="small" style="flex-basis:100%;text-align:left"><input type="checkbox" name="acepto" value="si" required> Confirmo que no resido en España, soy mayor de edad y acepto la <a href="#privacidad">política de privacidad</a>.</label>
+    <span class="small" id="wl-msg" role="status" style="flex-basis:100%;text-align:left">Solo tu correo, para avisarte del informe y de la prueba premium. Te puedes dar de baja cuando quieras.</span>
   </form>
+  <script>
+  document.getElementById("wl").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var f = e.target, msg = document.getElementById("wl-msg"), btn = f.querySelector("button");
+    btn.disabled = true; msg.textContent = "Enviando…";
+    try {
+      var r = await fetch(f.action, { method: "POST", body: new FormData(f), headers: { Accept: "application/json" } });
+      if (r.ok) { f.reset(); msg.textContent = "¡Listo! Te has apuntado. Mientras tanto, síguelo gratis en Telegram."; if (window.goatcounter && goatcounter.count) goatcounter.count({ path: "alta-lista", event: true }); }
+      else { msg.textContent = "No se ha podido enviar. Inténtalo de nuevo en un momento."; }
+    } catch (err) { msg.textContent = "No se ha podido enviar. Revisa tu conexión e inténtalo de nuevo."; }
+    btn.disabled = false;
+  });
+  </script>
 </section>
 
 <section>
@@ -73,7 +87,7 @@
 
 <section id="privacidad">
   <h2>Privacidad (RGPD)</h2>
-  <p class="small"><b>Responsable:</b> Didac Martinez (Señal Previa). <b>Contacto:</b> <a href="mailto:kawwwaibb@gmail.com">kawwwaibb@gmail.com</a>. <b>Datos:</b> hoy no se recoge ningún dato personal. Cuando se abra la lista, solo tu correo, para enviarte el informe. <b>Base legal:</b> tu consentimiento, que podrás retirar en cualquier momento con el enlace de baja o escribiéndonos. <b>Encargados:</b> el proveedor del formulario y el del correo se indicarán aquí antes de recoger datos; Stripe, solo si compras la prueba. <b>Conservación:</b> hasta que te des de baja. <b>Derechos:</b> acceso, rectificación, supresión, oposición y portabilidad escribiendo al correo de contacto; puedes reclamar ante la autoridad de protección de datos. <b>Analítica:</b> GoatCounter, que cuenta visitas sin cookies ni rastreo publicitario y sin guardar tu IP.</p>
+  <p class="small"><b>Responsable:</b> Didac Martinez (Señal Previa). <b>Contacto:</b> <a href="mailto:kawwwaibb@gmail.com">kawwwaibb@gmail.com</a>. <b>Datos:</b> solo tu correo, si te apuntas a la lista, para enviarte el informe y avisarte de la prueba premium. <b>Base legal:</b> tu consentimiento, que podrás retirar en cualquier momento con el enlace de baja o escribiéndonos. <b>Encargados:</b> Formspree (recepción del formulario, EE. UU., con cláusulas contractuales tipo) y Google (correo); Stripe, solo si compras la prueba. <b>Conservación:</b> hasta que te des de baja. <b>Derechos:</b> acceso, rectificación, supresión, oposición y portabilidad escribiendo al correo de contacto; puedes reclamar ante la autoridad de protección de datos. <b>Analítica:</b> GoatCounter, que cuenta visitas sin cookies ni rastreo publicitario y sin guardar tu IP.</p>
 </section>
 
 <footer>© Señal Previa · Contenido informativo, no es asesoramiento financiero ni invitación a apostar; no disponible para residentes en España. Polymarket y Kalshi son marcas de sus respectivos titulares; Señal Previa no está afiliado a ellas.</footer>
