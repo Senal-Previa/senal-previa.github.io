@@ -422,7 +422,8 @@ def pagina_informe(cuerpo, archivo=""):
 <meta name="description" content="Informe del {HOY.strftime('%d/%m/%Y')}: qué probabilidades dan hoy los mercados de predicción a la Fed, cripto, fútbol y política, explicadas en español.">
 <link rel="stylesheet" href="../estilo.css"></head><body><main class="informe">{cuerpo}
 {archivo}<p><a href="https://t.me/senalprevia" rel="noopener">📲 Recíbelo cada mañana en Telegram: t.me/senalprevia</a></p>
-<p><a href="../index.html">← Volver a Señal Previa</a></p></main></body></html>"""
+<p><a href="../index.html">← Volver a Señal Previa</a></p></main>
+<script data-goatcounter="https://senalprevia.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
 
 def telegram(sel, ia):
     L = [f"📡 SEÑAL PREVIA · {HOY.strftime('%d/%m')}", "Los mercados de predicción, explicados en español: lo que descuentan hoy.", ""]
