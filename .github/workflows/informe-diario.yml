@@ -1,7 +1,11 @@
 name: Informe diario
 on:
   schedule:
-    - cron: "30 6 * * *"   # 07:30 en Madrid en invierno (06:30 UTC); en verano serán las 08:30
+    # GitHub puede retrasar o saltarse ejecuciones programadas: hay una principal y dos de reserva.
+    # Las de reserva no hacen nada si ya existe el informe del día.
+    - cron: "17 6 * * *"   # principal: 07:17 en Madrid en invierno (08:17 en verano)
+    - cron: "43 7 * * *"   # reserva
+    - cron: "11 9 * * *"   # reserva
   workflow_dispatch: {}
   push:
     branches: [main]
@@ -15,16 +19,29 @@ concurrency:
 jobs:
   generar:
     runs-on: ubuntu-latest
+    outputs:
+      saltar: ${{ steps.hoy.outputs.saltar }}
     steps:
       - uses: actions/checkout@v4
+      - name: ¿Ya hay informe de hoy? (solo en ejecuciones de reserva)
+        id: hoy
+        run: |
+          F="informes/$(TZ=Europe/Madrid date +%F).md"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "17 6 * * *" ] && [ -f "$F" ]; then
+            echo "saltar=1" >> "$GITHUB_OUTPUT"; echo "Ya existe $F: no hace falta repetir."
+          fi
       - uses: actions/setup-python@v5
+        if: steps.hoy.outputs.saltar != '1'
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
+        if: steps.hoy.outputs.saltar != '1'
       - run: python generar_informe.py
+        if: steps.hoy.outputs.saltar != '1'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}   # opcional: activa la capa IA
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}         # opcional (alternativa)
       - name: Guardar informe en el repositorio
+        if: steps.hoy.outputs.saltar != '1'
         run: |
           git config user.name "senalprevia-bot"
           git config user.email "senalprevia-bot@users.noreply.github.com"
@@ -33,9 +50,11 @@ jobs:
           git pull --rebase origin main || true
           git push || echo "No se pudo hacer push (se publica igualmente)"
       - uses: actions/upload-pages-artifact@v3
+        if: steps.hoy.outputs.saltar != '1'
         with: { path: site }
   publicar:
     needs: generar
+    if: needs.generar.outputs.saltar != '1'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
