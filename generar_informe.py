@@ -149,7 +149,10 @@ NOMBRE_TEMA = {"latam": "América Latina", "economia": "Economía y Fed", "cript
 
 def temas(m):
     txt = " ".join([m["evento"], m["pregunta"], " ".join(m["tags"])]).lower().replace("new mexico", "nuevo-mx")
-    return [k for k, rx in TEMAS.items() if re.search(rx, txt)] or ["otros"]
+    ts = [k for k, rx in TEMAS.items() if re.search(rx, txt)]
+    if "futbol" in ts and re.search(r"cricket|rugby|hockey|basketball|baloncesto|tennis|golf|darts|handball|volleyball|esports", txt):
+        ts.remove("futbol")
+    return ts or ["otros"]
 
 # ---------------------------------------------------------------- Traducción básica (sin IA)
 MESES = {"january": "enero", "february": "febrero", "march": "marzo", "april": "abril", "may": "mayo",
@@ -295,8 +298,11 @@ def seleccionar(ms):
            and not (re.search(CRIPTO_CORTO, m["evento"], re.I) and (pdate(m["cierre"]) or NOW) < NOW + dt.timedelta(days=10))]
     mov = sorted(mov, key=lambda m: -abs(m["cambio24h"]))
     lejos = NOW + dt.timedelta(days=730)
-    por_tema, movs_ok = {}, []
+    por_tema, movs_ok, bases = {}, [], set()
     for m in mov:
+        base = re.sub(r"\s*\([^)]*\)\s*$", "", m["evento"]).strip().lower()
+        if base in bases: continue
+        bases.add(base)
         t = temas(m)[0]
         if por_tema.get(t, 0) >= 2: continue
         por_tema[t] = por_tema.get(t, 0) + 1; movs_ok.append(m)
