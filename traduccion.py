@@ -260,6 +260,7 @@ GLOSARIO = {
     "israel x iran ceasefire continues through...": "¿Hasta cuándo se mantendrá el alto el fuego entre Israel e Irán?",
     "us-iran effective ceasefire continues through...": "¿Hasta cuándo se mantendrá el alto el fuego entre EE. UU. e Irán?",
     "cuban regime falls by...": "¿Cuándo caerá el régimen cubano?",
+    "which movie has biggest opening weekend in 2026": "¿Qué película tendrá el mayor estreno de taquilla de 2026?",
     "crude oil all time high by...": "¿Cuándo marcará el petróleo un máximo histórico?",
     '"avengers: doomsday" opening weekend box office': "Taquilla del primer fin de semana de «Avengers: Doomsday» en EE. UU.",
     '"avengers: doomsday" opening weekend box office (higher brackets)': "Taquilla del primer fin de semana de «Avengers: Doomsday» en EE. UU.",

@@ -439,7 +439,8 @@ def telegram(sel, ia):
         for m in lst[:n]:
             t, _ = explicar(m, ia)
             mv = f" ({pp(m['cambio24h'])})" if m["cambio24h"] is not None and abs(m["cambio24h"]) >= 0.01 else ""
-            L.append(f"• {t}: {pct(m['prob'])}{mv}")
+            nota = " (según el reconocimiento de la ONU)" if "ONU" in (m.get("nota") or "") else (" (poder de hecho)" if m.get("nota") else "")
+            L.append(f"• {t}: {pct(m['prob'])}{mv}{nota}")
         L.append("")
     bloque("🔥 Mayores movimientos 24 h", sel["movimientos"], 3)
     bloque("🏦 Fed y economía", sel["temas"]["economia"], 2)
